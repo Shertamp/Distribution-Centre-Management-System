@@ -4,78 +4,140 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Ops Portal">
-  <title>Ops Portal</title>
+  <meta name="apple-mobile-web-app-title" content="DCMS Portal">
+  <title>Distribution Centre Management System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body { font-family: 'Prompt', sans-serif; }
+    .hex-icon {
+      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Ops Portal</h1>
-        <p class="text-xs sm:text-sm text-slate-500">ศูนย์รวมระบบงานและเว็บแอปปฏิบัติการ</p>
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-800 text-white shadow-md sticky top-0 z-50" id="navbar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo / ชื่อระบบ -->
+        <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="closeMenu()">
+          <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow">
+            DC
+          </div>
+          <div class="hidden sm:block">
+            <div class="font-bold text-base leading-tight">DCMS Portal</div>
+            <div class="text-[11px] text-slate-300">Distribution Centre Management</div>
+          </div>
+        </div>
+
+        <!-- เมนูจุดงาน (Desktop & iPad แนวนอน) -->
+        <nav id="desktopMenu" class="hidden md:flex items-center space-x-1 h-full"></nav>
+
+        <!-- ด้านขวา: เวลา + ปุ่มเมนูมือถือ -->
+        <div class="flex items-center gap-3">
+          <div id="clock" class="text-xs text-slate-300 border-l border-slate-600 pl-3 hidden sm:block"></div>
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-slate-700">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+
       </div>
-      <div id="clock" class="text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg w-fit"></div>
     </div>
+
+    <!-- Mega Menu Dropdown -->
+    <div id="megaMenu" class="hidden bg-white text-slate-800 border-b border-slate-200 shadow-xl absolute left-0 right-0 top-16 z-40">
+      <div class="max-w-7xl mx-auto px-6 py-7">
+        <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+          <div>
+            <h2 id="megaTitle" class="text-lg font-bold text-slate-900"></h2>
+            <p id="megaDesc" class="text-xs text-slate-500"></p>
+          </div>
+          <button onclick="closeMenu()" class="text-slate-400 hover:text-slate-600 p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="megaItems" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white text-slate-800 border-b border-slate-200 max-h-[80vh] overflow-y-auto px-4 py-4 space-y-4 shadow-xl"></div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
-    
-    <!-- Search & Filter -->
-    <div class="flex flex-col sm:flex-row gap-3 mb-6">
-      <input 
-        type="text" 
-        id="searchInput" 
-        placeholder="ค้นหาชื่อระบบหรือรายละเอียด..." 
-        class="w-full sm:w-80 px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
-      <div id="categoryFilters" class="flex flex-wrap gap-2"></div>
+  <!-- พื้นที่หน้าหลัก -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1" onclick="closeMenu()">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">ศูนย์รวมระบบงานศูนย์กระจายสินค้า</h1>
+      <p class="text-sm text-slate-500 mt-1">เลือก <span class="font-medium text-emerald-700">จุดงาน</span> จากแถบเมนูด้านบน หรือเลือกจากรายการด้านล่างเพื่อเปิดใช้งานระบบ</p>
     </div>
 
-    <!-- App Cards Grid -->
-    <div id="appGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
+    <!-- การ์ดสรุปแต่ละจุดงาน -->
+    <div id="overviewGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </main>
 
   <script>
-    // ==========================================
-    // แก้ไขชื่อระบบและลิงก์ /exec ที่นี่
-    // ==========================================
-    const APPS = [
+    // ========================================================
+    // ตั้งค่า "จุดงาน" และ "แอปย่อยข้างใน" (แก้ชื่อและคำอธิบายตรงนี้ได้)
+    // ========================================================
+    const WORKSTATIONS = [
       {
-        name: "Smart Allocation",
-        desc: "ระบบจัดสรรกำลังพลและตารางงานประจำวัน",
-        category: "ปฏิบัติการ",
-        url: "https://script.google.com/macros/s/ใส่ลิงก์ของคุณที่นี่/exec",
-        color: "bg-blue-600",
-        badge: "bg-blue-50 text-blue-700"
+        id: "picking",
+        title: "จุดงานจัดสินค้า",
+        desc: "ระบบจัดสรรกำลังพลและงานจัดสินค้า",
+        items: [
+          {
+            name: "ระบบจุดงานจัดสินค้า 1",
+            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
+            icon: "boxes",
+            url: "https://script.google.com/macros/s/AKfycbxHAdZO-ReJz1FmV5jMY-J0nnHld_O0ot5EJssE2FW6DXCMAiJcs2cqCduRlZA9TOHKGg/exec"
+          },
+          {
+            name: "ระบบจุดงานจัดสินค้า 2",
+            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
+            icon: "clipboard-list",
+            url: "https://script.google.com/macros/s/AKfycbwa0TtgxVabk0VL0I_bTImz50aUcZDGXHDhPVvx2kBFmfpG8a54vWitcloPHiBTTDBX/exec"
+          }
+        ]
       },
       {
-        name: "T3 Basket Terminal",
-        desc: "ระบบบันทึกและติดตามตะกร้าเข้า-ออก",
-        category: "บันทึกข้อมูล",
-        url: "https://script.google.com/macros/s/ใส่ลิงก์ของคุณที่นี่/exec",
-        color: "bg-emerald-600",
-        badge: "bg-emerald-50 text-emerald-700"
+        id: "loading-basket",
+        title: "จุดงานโหลด-ตะกร้า",
+        desc: "ระบบบันทึกโหลดสินค้าและติดตามตะกร้า",
+        items: [
+          {
+            name: "ระบบโหลด-ตะกร้า 1",
+            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
+            icon: "package",
+            url: "https://script.google.com/macros/s/AKfycbz16TTsSuwsecdWUIN-aOmjAo8huC7zq0mBUEgQQDheA3dGWBZYXDeW1_JwMdFFOaDN/exec"
+          },
+          {
+            name: "ระบบโหลด-ตะกร้า 2",
+            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
+            icon: "truck",
+            url: "https://script.google.com/macros/s/AKfycbxVZv5OijHC43k4nnGO_dSJgTiLKBhQWvumIvd5nNxtRewGvgr0o741gvo_qew_LYdwhA/exec"
+          }
+        ]
       },
       {
-        name: "CN Reporting System",
-        desc: "ระบบตรวจสอบและสรุปรายงาน CN",
-        category: "รายงาน / CN",
-        url: "https://script.google.com/macros/s/ใส่ลิงก์ของคุณที่นี่/exec",
-        color: "bg-amber-600",
-        badge: "bg-amber-50 text-amber-700"
+        id: "cn-audit",
+        title: "จุดงานตรวจสอบ CN",
+        desc: "ระบบตรวจสอบและรายงานข้อมูล CN",
+        items: [
+          {
+            name: "ระบบตรวจสอบ CN",
+            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
+            icon: "shield-check",
+            url: "https://script.google.com/macros/s/AKfycbyXTPm4Sa3B-K7mGY7Eimeo8qb6o73Xa6nNgOgxPt1ZnlNB1YJisipFHPRwnxf9ssrbgg/exec"
+          }
+        ]
       }
     ];
 
-    let activeCategory = "ทั้งหมด";
+    let activeStationId = null;
 
     function updateClock() {
       const now = new Date();
@@ -85,64 +147,113 @@
     updateClock();
     setInterval(updateClock, 30000);
 
-    function renderFilters() {
-      const categories = ["ทั้งหมด", ...new Set(APPS.map(app => app.category))];
-      const container = document.getElementById('categoryFilters');
-      container.innerHTML = categories.map(cat => `
+    function renderNavbar() {
+      const nav = document.getElementById('desktopMenu');
+      nav.innerHTML = WORKSTATIONS.map(ws => `
         <button 
-          onclick="setCategory('${cat}')"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition ${
-            activeCategory === cat 
-              ? 'bg-slate-900 text-white shadow-sm' 
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+          onclick="toggleMenu('${ws.id}')"
+          id="nav-${ws.id}"
+          class="px-4 h-full flex items-center gap-1.5 text-sm font-medium border-b-2 transition ${
+            activeStationId === ws.id 
+              ? 'border-white text-white bg-slate-700/50' 
+              : 'border-transparent text-slate-200 hover:text-white hover:bg-slate-700/40'
           }">
-          ${cat}
+          <span>${ws.title}</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 opacity-70 transition-transform ${activeStationId === ws.id ? 'rotate-180' : ''}"></i>
         </button>
       `).join('');
+      lucide.createIcons();
     }
 
-    function setCategory(cat) {
-      activeCategory = cat;
-      renderFilters();
-      renderApps();
-    }
-
-    function renderApps() {
-      const keyword = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = APPS.filter(app => {
-        const matchCat = activeCategory === "ทั้งหมด" || app.category === activeCategory;
-        const matchText = app.name.toLowerCase().includes(keyword) || app.desc.toLowerCase().includes(keyword);
-        return matchCat && matchText;
-      });
-
-      const grid = document.getElementById('appGrid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">ไม่พบระบบที่ค้นหา</div>`;
+    function toggleMenu(id) {
+      if (activeStationId === id) {
+        closeMenu();
         return;
       }
-
-      grid.innerHTML = filtered.map(app => `
-        <a href="${app.url}" target="_blank" rel="noopener noreferrer"
-           class="group bg-white rounded-2xl border border-slate-200 p-5 hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="w-3 h-3 rounded-full ${app.color}"></span>
-              <span class="text-xs font-medium px-2.5 py-1 rounded-full ${app.badge}">${app.category}</span>
-            </div>
-            <h2 class="text-lg font-semibold text-slate-900 group-hover:text-blue-600 transition">${app.name}</h2>
-            <p class="text-sm text-slate-500 mt-1">${app.desc}</p>
+      activeStationId = id;
+      const ws = WORKSTATIONS.find(w => w.id === id);
+      
+      document.getElementById('megaTitle').textContent = ws.title;
+      document.getElementById('megaDesc').textContent = ws.desc;
+      document.getElementById('megaItems').innerHTML = ws.items.map(item => `
+        <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+           class="group flex items-center gap-4 p-3.5 rounded-xl border border-transparent hover:border-emerald-200 hover:bg-emerald-50/50 transition">
+          <div class="w-12 h-12 shrink-0 bg-emerald-600/15 hex-icon flex items-center justify-center group-hover:bg-emerald-600 transition">
+            <i data-lucide="${item.icon}" class="w-5 h-5 text-emerald-700 group-hover:text-white transition"></i>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-blue-600">
-            <span>เปิดใช้งานระบบ</span>
-            <span class="group-hover:translate-x-1 transition">→</span>
+          <div>
+            <div class="font-semibold text-slate-800 group-hover:text-emerald-700 transition">${item.name}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${item.desc}</div>
           </div>
         </a>
       `).join('');
+
+      document.getElementById('megaMenu').classList.remove('hidden');
+      renderNavbar();
     }
 
-    document.getElementById('searchInput').addEventListener('input', renderApps);
-    renderFilters();
-    renderApps();
+    function closeMenu() {
+      activeStationId = null;
+      document.getElementById('megaMenu').classList.add('hidden');
+      renderNavbar();
+    }
+
+    function toggleMobileMenu() {
+      const mobile = document.getElementById('mobileMenu');
+      mobile.classList.toggle('hidden');
+    }
+
+    function renderMobileMenu() {
+      const mobile = document.getElementById('mobileMenu');
+      mobile.innerHTML = WORKSTATIONS.map(ws => `
+        <div class="border-b border-slate-100 pb-3 last:border-0">
+          <div class="font-bold text-sm text-emerald-700 mb-2">${ws.title}</div>
+          <div class="space-y-1.5 pl-2">
+            ${ws.items.map(item => `
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                 class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50">
+                <i data-lucide="${item.icon}" class="w-4 h-4 text-emerald-600"></i>
+                <span class="text-sm text-slate-700">${item.name}</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderOverview() {
+      const grid = document.getElementById('overviewGrid');
+      grid.innerHTML = WORKSTATIONS.map(ws => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="mb-4 pb-3 border-b border-slate-100">
+            <h2 class="text-lg font-bold text-slate-900">${ws.title}</h2>
+            <p class="text-xs text-slate-500">${ws.desc}</p>
+          </div>
+          <div class="space-y-2">
+            ${ws.items.map(item => `
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                 class="group flex items-center justify-between p-3 rounded-xl hover:bg-emerald-50/60 border border-transparent hover:border-emerald-200 transition">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-10 h-10 shrink-0 bg-emerald-600/15 hex-icon flex items-center justify-center group-hover:bg-emerald-600 transition">
+                    <i data-lucide="${item.icon}" class="w-4 h-4 text-emerald-700 group-hover:text-white transition"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800 group-hover:text-emerald-700">${item.name}</div>
+                    <div class="text-xs text-slate-500">${item.desc}</div>
+                  </div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 text-slate-300 group-hover:text-emerald-600"></i>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderNavbar();
+    renderMobileMenu();
+    renderOverview();
+    lucide.createIcons();
   </script>
 </body>
 </html>
