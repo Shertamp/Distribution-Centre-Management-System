@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="DCMS System">
+  <meta name="apple-mobile-web-app-title" content="DCMS Portal">
   <title>Distribution Centre Management System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -75,8 +75,8 @@
       <p class="text-sm text-slate-500 mt-1">เลือก <span class="font-medium text-emerald-700">จุดงาน</span> จากแถบเมนูด้านบน หรือเลือกจากรายการด้านล่างเพื่อเปิดใช้งานระบบ</p>
     </div>
 
-    <!-- การ์ดสรุปแต่ละจุดงาน -->
-    <div id="overviewGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <!-- การ์ดสรุปแต่ละจุดงาน (2x2) -->
+    <div id="overviewGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
   </main>
 
   <script>
@@ -134,6 +134,25 @@
             url: "https://script.google.com/macros/s/AKfycbyXTPm4Sa3B-K7mGY7Eimeo8qb6o73Xa6nNgOgxPt1ZnlNB1YJisipFHPRwnxf9ssrbgg/exec"
           }
         ]
+      },
+      {
+        id: "leave-ot",
+        title: "บันทึกใบลา & โอที",
+        desc: "ระบบบันทึกใบลาประจำวันและควบคุมการทำงานล่วงเวลา",
+        items: [
+          {
+            name: "ระบบบันทึกใบลา",
+            desc: "บันทึกและติดตามใบลาประจำวันของพนักงาน",
+            icon: "calendar-off",
+            url: "https://script.google.com/macros/s/AKfycbzNLHHH6YKpcne1-cwTNJlRTEc4q-xz4MWVYwHf7NmsjeEFA_0BBPJmifft0e8222JPeg/exec"
+          },
+          {
+            name: "ระบบควบคุม OT · แผนกจัดสินค้า",
+            desc: "บันทึกและควบคุมชั่วโมงการทำงานล่วงเวลา (OT)",
+            icon: "clock",
+            url: "https://script.google.com/macros/s/AKfycbw7gBecgF4Z1cTqckZQxdv7U5fUs4NUWYycUPPfN54HZJmAmRp6OH8KRgIerJeWxd5s/exec"
+          }
+        ]
       }
     ];
 
@@ -153,7 +172,7 @@
         <button 
           onclick="toggleMenu('${ws.id}')"
           id="nav-${ws.id}"
-          class="px-4 h-full flex items-center gap-1.5 text-sm font-medium border-b-2 transition ${
+          class="px-3.5 h-full flex items-center gap-1.5 text-sm font-medium border-b-2 transition ${
             activeStationId === ws.id 
               ? 'border-white text-white bg-slate-700/50' 
               : 'border-transparent text-slate-200 hover:text-white hover:bg-slate-700/40'
