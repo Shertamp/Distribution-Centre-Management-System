@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="DCMS Portal">
+  <meta name="apple-mobile-web-app-title" content="DCMS System">
   <title>Distribution Centre Management System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -81,24 +81,24 @@
 
   <script>
     // ========================================================
-    // ตั้งค่า "จุดงาน" และ "แอปย่อยข้างใน" (แก้ชื่อและคำอธิบายตรงนี้ได้)
+    // ตั้งค่า "จุดงาน" และ "แอปย่อยข้างใน"
     // ========================================================
     const WORKSTATIONS = [
       {
         id: "picking",
         title: "จุดงานจัดสินค้า",
-        desc: "ระบบจัดสรรกำลังพลและงานจัดสินค้า",
+        desc: "ระบบจัดการกำลังคนและหน่วยงานจัดกระจายสินค้า",
         items: [
           {
-            name: "ระบบจุดงานจัดสินค้า 1",
-            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
-            icon: "boxes",
+            name: "ระบบจัดการกำลังคน",
+            desc: "จัดสรรกำลังพลและตารางงานประจำวัน",
+            icon: "users",
             url: "https://script.google.com/macros/s/AKfycbxHAdZO-ReJz1FmV5jMY-J0nnHld_O0ot5EJssE2FW6DXCMAiJcs2cqCduRlZA9TOHKGg/exec"
           },
           {
-            name: "ระบบจุดงานจัดสินค้า 2",
-            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
-            icon: "clipboard-list",
+            name: "ระบบจัดการหน่วยงานจัดกระจายสินค้า",
+            desc: "บริหารจัดการและติดตามงานจัดกระจายสินค้า",
+            icon: "boxes",
             url: "https://script.google.com/macros/s/AKfycbwa0TtgxVabk0VL0I_bTImz50aUcZDGXHDhPVvx2kBFmfpG8a54vWitcloPHiBTTDBX/exec"
           }
         ]
@@ -109,15 +109,15 @@
         desc: "ระบบบันทึกโหลดสินค้าและติดตามตะกร้า",
         items: [
           {
-            name: "ระบบโหลด-ตะกร้า 1",
-            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
-            icon: "package",
+            name: "ตะกร้าเข้า-ออก",
+            desc: "บันทึกและตรวจสอบยอดตะกร้าเข้า-ออก",
+            icon: "arrow-left-right",
             url: "https://script.google.com/macros/s/AKfycbz16TTsSuwsecdWUIN-aOmjAo8huC7zq0mBUEgQQDheA3dGWBZYXDeW1_JwMdFFOaDN/exec"
           },
           {
-            name: "ระบบโหลด-ตะกร้า 2",
-            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
-            icon: "truck",
+            name: "T3 BASKET TERMINAL",
+            desc: "ระบบ Terminal จัดการตะกร้าและโหลดสินค้า",
+            icon: "package",
             url: "https://script.google.com/macros/s/AKfycbxVZv5OijHC43k4nnGO_dSJgTiLKBhQWvumIvd5nNxtRewGvgr0o741gvo_qew_LYdwhA/exec"
           }
         ]
@@ -128,8 +128,8 @@
         desc: "ระบบตรวจสอบและรายงานข้อมูล CN",
         items: [
           {
-            name: "ระบบตรวจสอบ CN",
-            desc: "คลิกเพื่อเปิดใช้งานเว็บแอป",
+            name: "CN Reporting System",
+            desc: "ระบบตรวจสอบและสรุปรายงาน CN",
             icon: "shield-check",
             url: "https://script.google.com/macros/s/AKfycbyXTPm4Sa3B-K7mGY7Eimeo8qb6o73Xa6nNgOgxPt1ZnlNB1YJisipFHPRwnxf9ssrbgg/exec"
           }
