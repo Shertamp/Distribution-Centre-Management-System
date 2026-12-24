@@ -10,54 +10,138 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { font-family: 'Prompt', sans-serif; }
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-pattern: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+      --nav-bg: #0f172a;
+      --hero-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --hero-border: #f59e0b;
+      --accent-color: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-border: rgba(245, 158, 11, 0.35);
+      --logo-grad: linear-gradient(135deg, #fbbf24, #ea580c);
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg-body);
+      background-image: var(--bg-pattern);
+      background-size: 24px 24px;
+      transition: background-color 0.4s ease;
+    }
+
     .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+
     .hex-icon {
       clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
     }
-    .logistics-grid {
-      background-color: #0f172a;
-      background-image: 
-        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-      background-size: 28px 28px;
+
+    .themed-nav {
+      background-color: var(--nav-bg);
+      transition: background-color 0.4s ease;
+    }
+
+    .themed-hero {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        var(--hero-bg);
+      background-size: 28px 28px, 28px 28px, cover;
+      border-bottom: 4px solid var(--hero-border);
+      transition: all 0.4s ease;
+    }
+
+    .themed-logo {
+      background: var(--logo-grad);
+    }
+
+    .themed-badge {
+      color: var(--accent-color);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    /* เอฟเฟกต์อนุภาคเทศกาลลอยเบาๆ (ไม่บังการคลิก) */
+    #festival-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      top: -10%;
+      user-select: none;
+      opacity: 0.45;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.5; }
+      90% { opacity: 0.4; }
+      100% {
+        transform: translateY(110vh) translateX(30px) rotate(360deg);
+        opacity: 0;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ชั้นเอฟเฟกต์เทศกาล -->
+  <div id="festival-particles"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-lg" id="navbar">
+  <header class="themed-nav text-white border-b border-white/10 sticky top-0 z-50 shadow-lg" id="navbar">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="flex items-center justify-between h-16">
         
         <!-- Logo / ชื่อระบบ -->
         <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="closeMenu()">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-bold text-slate-950 shadow-md">
+          <div class="w-10 h-10 rounded-xl themed-logo flex items-center justify-center font-bold text-slate-950 shadow-md">
             <i data-lucide="boxes" class="w-5 h-5"></i>
           </div>
           <div>
             <div class="font-bold text-base tracking-wide leading-tight flex items-center gap-2">
               <span>DCMS</span>
-              <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded">OPS</span>
+              <span class="text-[10px] font-mono-num themed-badge px-1.5 py-0.5 rounded">OPS</span>
             </div>
-            <div class="text-[11px] text-slate-400 hidden sm:block">Distribution Centre Management System</div>
+            <div class="text-[11px] text-slate-300/80 hidden sm:block">Distribution Centre Management System</div>
           </div>
         </div>
 
         <!-- เมนูจุดงาน (Desktop & iPad แนวนอน) -->
         <nav id="desktopMenu" class="hidden lg:flex items-center space-x-1 h-full"></nav>
 
-        <!-- ด้านขวา: สถานะ + นาฬิกา + ปุ่มเมนูมือถือ -->
-        <div class="flex items-center gap-3">
-          <div class="hidden sm:flex items-center gap-2.5 bg-slate-800/90 border border-slate-700/80 px-3 py-1.5 rounded-lg">
+        <!-- ด้านขวา: ตัวเลือกธีม + นาฬิกา + ปุ่มเมนูมือถือ -->
+        <div class="flex items-center gap-2.5">
+          <!-- ปุ่มเปลี่ยน/ทดสอบธีมเทศกาล -->
+          <select id="themeSelector" onchange="changeTheme(this.value)" title="เปลี่ยนธีมเทศกาล"
+            class="bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-slate-100 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-white/40 cursor-pointer">
+            <option value="auto" class="text-slate-900">🎨 อัตโนมัติ</option>
+            <option value="christmas" class="text-slate-900">🎄 คริสต์มาส</option>
+            <option value="newyear" class="text-slate-900">🎆 ปีใหม่</option>
+            <option value="valentine" class="text-slate-900">💝 วาเลนไทน์</option>
+            <option value="songkran" class="text-slate-900">💦 สงกรานต์</option>
+            <option value="halloween" class="text-slate-900">🎃 ฮาโลวีน</option>
+            <option value="default" class="text-slate-900">🏭 ปกติ (Ops)</option>
+          </select>
+
+          <div class="hidden sm:flex items-center gap-2 bg-black/25 border border-white/10 px-3 py-1.5 rounded-lg">
             <span class="relative flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span id="clock" class="text-xs font-mono-num text-slate-200"></span>
           </div>
-          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg hover:bg-slate-800 text-slate-300">
+
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg hover:bg-white/10 text-slate-200">
             <i data-lucide="menu" class="w-6 h-6"></i>
           </button>
         </div>
@@ -89,43 +173,43 @@
   </header>
 
   <!-- Hero Command Banner -->
-  <section class="logistics-grid text-white border-b-4 border-amber-500" onclick="closeMenu()">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <section class="themed-hero text-white relative overflow-hidden" onclick="closeMenu()">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 relative z-10">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         
         <div>
-          <div class="inline-flex items-center gap-2 text-xs font-medium text-amber-400 bg-amber-500/10 border border-amber-500/25 px-3 py-1 rounded-full mb-3">
+          <div id="festivalBadge" class="inline-flex items-center gap-2 text-xs font-medium themed-badge px-3 py-1 rounded-full mb-3">
             <i data-lucide="warehouse" class="w-3.5 h-3.5"></i>
             <span>LOGISTICS OPERATIONS CONTROL HUB</span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             ศูนย์รวมระบบงานศูนย์กระจายสินค้า
           </h1>
-          <p class="text-sm text-slate-400 mt-1.5">
-            เลือก <span class="text-slate-200 font-medium">จุดงาน</span> จากแถบด้านบน หรือค้นหาระบบที่ต้องการใช้งานได้ทันที
+          <p id="festivalSubtitle" class="text-sm text-slate-300 mt-1.5">
+            เลือก <span class="text-white font-medium">จุดงาน</span> จากแถบด้านบน หรือค้นหาระบบที่ต้องการใช้งานได้ทันที
           </p>
         </div>
 
         <!-- ช่องค้นหา + สรุปจำนวนระบบ -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
           <div class="relative flex-1 sm:w-80">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input 
               type="text" 
               id="searchInput" 
               placeholder="ค้นหาชื่อระบบ เช่น สติ๊กเกอร์, ตะกร้า, CN..." 
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/25 border border-white/15 text-sm text-white placeholder-slate-300/70 focus:outline-none focus:ring-2 focus:ring-white/40 transition"
             >
           </div>
-          <div class="flex items-center justify-center gap-4 bg-slate-800/70 border border-slate-700/80 px-4 py-2 rounded-xl text-xs shrink-0">
+          <div class="flex items-center justify-center gap-4 bg-black/25 border border-white/15 px-4 py-2 rounded-xl text-xs shrink-0">
             <div class="text-center">
-              <div id="statZones" class="font-mono-num text-base font-bold text-amber-400">0</div>
-              <div class="text-slate-400 text-[11px]">จุดงาน</div>
+              <div id="statZones" class="font-mono-num text-base font-bold text-amber-300">0</div>
+              <div class="text-slate-300 text-[11px]">จุดงาน</div>
             </div>
-            <div class="h-7 w-px bg-slate-700"></div>
+            <div class="h-7 w-px bg-white/15"></div>
             <div class="text-center">
-              <div id="statApps" class="font-mono-num text-base font-bold text-emerald-400">0</div>
-              <div class="text-slate-400 text-[11px]">ระบบพร้อมใช้</div>
+              <div id="statApps" class="font-mono-num text-base font-bold text-emerald-300">0</div>
+              <div class="text-slate-300 text-[11px]">ระบบพร้อมใช้</div>
             </div>
           </div>
         </div>
@@ -135,10 +219,10 @@
   </section>
 
   <!-- พื้นที่หน้าหลัก -->
-  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 space-y-6" onclick="closeMenu()">
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 space-y-6 relative z-10" onclick="closeMenu()">
 
     <!-- แถบเปิดใช้งานล่าสุด -->
-    <div id="recentSection" class="hidden bg-white rounded-2xl border border-slate-200 px-5 py-4 shadow-sm">
+    <div id="recentSection" class="hidden bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200/80 px-5 py-4 shadow-sm">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
           <i data-lucide="history" class="w-4 h-4 text-amber-500"></i>
@@ -155,8 +239,8 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+  <footer class="bg-white/85 backdrop-blur-sm border-t border-slate-200 py-4 mt-8 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <div>Distribution Centre Management System (DCMS Portal)</div>
       <div class="flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -166,6 +250,171 @@
   </footer>
 
   <script>
+    // ========================================================
+    // ตั้งค่าธีมเทศกาลสากล (เปลี่ยนอัตโนมัติตามวันที่)
+    // ========================================================
+    const FESTIVAL_THEMES = {
+      default: {
+        name: "ปกติ",
+        badge: "LOGISTICS OPERATIONS CONTROL HUB",
+        subtitle: "เลือกจุดงานจากแถบด้านบน หรือค้นหาระบบที่ต้องการใช้งานได้ทันที",
+        vars: {
+          "--bg-body": "#f1f5f9",
+          "--bg-pattern": "radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px)",
+          "--nav-bg": "#0f172a",
+          "--hero-bg": "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+          "--hero-border": "#f59e0b",
+          "--accent-color": "#fbbf24",
+          "--accent-soft": "rgba(245, 158, 11, 0.15)",
+          "--accent-border": "rgba(245, 158, 11, 0.35)",
+          "--logo-grad": "linear-gradient(135deg, #fbbf24, #ea580c)"
+        },
+        particles: []
+      },
+      christmas: {
+        name: "คริสต์มาส",
+        badge: "🎄 MERRY CHRISTMAS • LOGISTICS HUB",
+        subtitle: "สุขสันต์วันคริสต์มาส! ขอให้การปฏิบัติงานราบรื่นและปลอดภัยครับ",
+        vars: {
+          "--bg-body": "#f0fdf4",
+          "--bg-pattern": "radial-gradient(rgba(22, 101, 52, 0.08) 1.2px, transparent 1.2px)",
+          "--nav-bg": "#064e3b",
+          "--hero-bg": "linear-gradient(135deg, #064e3b 0%, #7f1d1d 100%)",
+          "--hero-border": "#ef4444",
+          "--accent-color": "#fde047",
+          "--accent-soft": "rgba(253, 224, 71, 0.15)",
+          "--accent-border": "rgba(253, 224, 71, 0.4)",
+          "--logo-grad": "linear-gradient(135deg, #ef4444, #f59e0b)"
+        },
+        particles: ["❄", "❅", "✨", "🎄"]
+      },
+      newyear: {
+        name: "ปีใหม่",
+        badge: "🎆 HAPPY NEW YEAR • LOGISTICS HUB",
+        subtitle: "สวัสดีปีใหม่! เริ่มต้นปีอย่างมีประสิทธิภาพไปด้วยกันครับ",
+        vars: {
+          "--bg-body": "#fefce8",
+          "--bg-pattern": "radial-gradient(rgba(161, 98, 7, 0.08) 1.2px, transparent 1.2px)",
+          "--nav-bg": "#1e1b4b",
+          "--hero-bg": "linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #713f12 100%)",
+          "--hero-border": "#eab308",
+          "--accent-color": "#fde047",
+          "--accent-soft": "rgba(234, 179, 8, 0.18)",
+          "--accent-border": "rgba(253, 224, 71, 0.4)",
+          "--logo-grad": "linear-gradient(135deg, #fde047, #d97706)"
+        },
+        particles: ["✨", "⭐", "🎉", "✦"]
+      },
+      valentine: {
+        name: "วาเลนไทน์",
+        badge: "💝 HAPPY VALENTINE'S DAY • LOGISTICS HUB",
+        subtitle: "สุขสันต์วันแห่งความรัก ส่งมอบงานด้วยใจในทุกเส้นทางครับ",
+        vars: {
+          "--bg-body": "#fff1f2",
+          "--bg-pattern": "radial-gradient(rgba(190, 18, 60, 0.07) 1.2px, transparent 1.2px)",
+          "--nav-bg": "#881337",
+          "--hero-bg": "linear-gradient(135deg, #881337 0%, #be123c 100%)",
+          "--hero-border": "#fb7185",
+          "--accent-color": "#fecdd3",
+          "--accent-soft": "rgba(251, 113, 133, 0.2)",
+          "--accent-border": "rgba(254, 205, 211, 0.4)",
+          "--logo-grad": "linear-gradient(135deg, #fda4af, #f43f5e)"
+        },
+        particles: ["♥", "💕", "🌸", "✨"]
+      },
+      songkran: {
+        name: "สงกรานต์",
+        badge: "💦 HAPPY SONGKRAN • LOGISTICS HUB",
+        subtitle: "สุขสันต์วันสงกรานต์ เย็นฉ่ำ สดชื่น ปลอดภัยตลอดการเดินทางครับ",
+        vars: {
+          "--bg-body": "#f0f9ff",
+          "--bg-pattern": "radial-gradient(rgba(2, 132, 199, 0.08) 1.2px, transparent 1.2px)",
+          "--nav-bg": "#0c4a6e",
+          "--hero-bg": "linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)",
+          "--hero-border": "#38bdf8",
+          "--accent-color": "#bae6fd",
+          "--accent-soft": "rgba(56, 189, 248, 0.2)",
+          "--accent-border": "rgba(186, 230, 253, 0.4)",
+          "--logo-grad": "linear-gradient(135deg, #38bdf8, #2dd4bf)"
+        },
+        particles: ["💧", "💦", "🌼", "✨"]
+      },
+      halloween: {
+        name: "ฮาโลวีน",
+        badge: "🎃 HAPPY HALLOWEEN • LOGISTICS HUB",
+        subtitle: "Trick or Treat! ทำงานให้สนุก ระวังออเดอร์หลอกหลอนนะครับ",
+        vars: {
+          "--bg-body": "#faf5ff",
+          "--bg-pattern": "radial-gradient(rgba(88, 28, 135, 0.07) 1.2px, transparent 1.2px)",
+          "--nav-bg": "#2e1065",
+          "--hero-bg": "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 60%, #9a3412 100%)",
+          "--hero-border": "#f97316",
+          "--accent-color": "#fdba74",
+          "--accent-soft": "rgba(249, 115, 22, 0.2)",
+          "--accent-border": "rgba(253, 186, 116, 0.4)",
+          "--logo-grad": "linear-gradient(135deg, #fb923c, #ea580c)"
+        },
+        particles: ["🎃", "👻", "🦇", "✨"]
+      }
+    };
+
+    // ตรวจจับเทศกาลอัตโนมัติจากวันที่ปัจจุบัน
+    function detectFestivalKey() {
+      const now = new Date();
+      const m = now.getMonth() + 1; // 1-12
+      const d = now.getDate();
+
+      if (m === 12 && d <= 26) return "christmas";
+      if ((m === 12 && d >= 27) || (m === 1 && d <= 7)) return "newyear";
+      if (m === 2 && d >= 10 && d <= 16) return "valentine";
+      if (m === 4 && d >= 10 && d <= 18) return "songkran";
+      if ((m === 10 && d >= 20) || (m === 11 && d === 1)) return "halloween";
+      return "default";
+    }
+
+    function applyFestivalTheme(mode) {
+      const key = mode === "auto" ? detectFestivalKey() : mode;
+      const theme = FESTIVAL_THEMES[key] || FESTIVAL_THEMES.default;
+
+      // ตั้งค่า CSS Variables
+      const root = document.documentElement;
+      Object.entries(theme.vars).forEach(([prop, val]) => {
+        root.style.setProperty(prop, val);
+      });
+
+      // อัปเดตข้อความแบนเนอร์
+      document.getElementById("festivalBadge").innerHTML = `<span>${theme.badge}</span>`;
+      document.getElementById("festivalSubtitle").textContent = theme.subtitle;
+
+      // สร้างอนุภาคเทศกาลลอยเบาๆ
+      const container = document.getElementById("festival-particles");
+      container.innerHTML = "";
+      if (theme.particles.length > 0) {
+        for (let i = 0; i < 16; i++) {
+          const el = document.createElement("span");
+          el.className = "particle";
+          el.textContent = theme.particles[i % theme.particles.length];
+          el.style.left = Math.random() * 100 + "vw";
+          el.style.fontSize = (12 + Math.random() * 12) + "px";
+          el.style.animationDuration = (9 + Math.random() * 10) + "s";
+          el.style.animationDelay = (-Math.random() * 15) + "s";
+          container.appendChild(el);
+        }
+      }
+    }
+
+    function changeTheme(mode) {
+      try { localStorage.setItem("dcms_theme_mode", mode); } catch (e) {}
+      applyFestivalTheme(mode);
+    }
+
+    function initTheme() {
+      let saved = "auto";
+      try { saved = localStorage.getItem("dcms_theme_mode") || "auto"; } catch (e) {}
+      document.getElementById("themeSelector").value = saved;
+      applyFestivalTheme(saved);
+    }
+
     // ========================================================
     // ตั้งค่า "จุดงาน" และ "แอปย่อยข้างใน"
     // ========================================================
@@ -182,14 +431,14 @@
           hexIcon: "text-blue-700 group-hover:text-white",
           hoverCard: "hover:border-blue-300 hover:bg-blue-50/50",
           hoverText: "group-hover:text-blue-700",
-          dot: "bg-blue-500"
+          dot: "bg-blue-400"
         },
         items: [
           {
             name: "ระบบจัดการกำลังคน",
             desc: "จัดสรรกำลังพลและตารางงานประจำวัน",
             icon: "users",
-            url: "https://script.google.com/macros/s/AKfycbwMVUwYW2gBMvocOlLa7FKz20yu5fr-RzG8kGNbbpMyQOHJnoFuPqrBwBlgxKOjHRtA6Q/exec"
+            url: "https://script.google.com/macros/s/AKfycbxHAdZO-ReJz1FmV5jMY-J0nnHld_O0ot5EJssE2FW6DXCMAiJcs2cqCduRlZA9TOHKGg/exec"
           },
           {
             name: "ระบบจัดการหน่วยงานจัดกระจายสินค้า",
@@ -217,7 +466,7 @@
           hexIcon: "text-amber-700 group-hover:text-white",
           hoverCard: "hover:border-amber-300 hover:bg-amber-50/60",
           hoverText: "group-hover:text-amber-700",
-          dot: "bg-amber-500"
+          dot: "bg-amber-400"
         },
         items: [
           {
@@ -230,7 +479,7 @@
             name: "T3 BASKET TERMINAL",
             desc: "ระบบ Terminal จัดการตะกร้าและโหลดสินค้า",
             icon: "truck",
-            url: "https://script.google.com/macros/s/AKfycbxMWeDFE_SeOzdF0jnjYguRcd4RksQvY8r_C59mgjuxdLTPutIfQwREX3kOAxjOCr1SxQ/exec"
+            url: "https://script.google.com/macros/s/AKfycbxVZv5OijHC43k4nnGO_dSJgTiLKBhQWvumIvd5nNxtRewGvgr0o741gvo_qew_LYdwhA/exec"
           }
         ]
       },
@@ -246,14 +495,14 @@
           hexIcon: "text-emerald-700 group-hover:text-white",
           hoverCard: "hover:border-emerald-300 hover:bg-emerald-50/50",
           hoverText: "group-hover:text-emerald-700",
-          dot: "bg-emerald-500"
+          dot: "bg-emerald-400"
         },
         items: [
           {
             name: "CN Reporting System",
             desc: "ระบบตรวจสอบและสรุปรายงาน CN",
             icon: "shield-check",
-            url: "https://script.google.com/macros/s/AKfycbyYoW3YfcTzvrfU6qPzfHltH2X6xZvRqp72LWPcrd-UMLAJ25kCdr95pdyZTvAB8QhaOA/exec"
+            url: "https://script.google.com/macros/s/AKfycbyXTPm4Sa3B-K7mGY7Eimeo8qb6o73Xa6nNgOgxPt1ZnlNB1YJisipFHPRwnxf9ssrbgg/exec"
           }
         ]
       },
@@ -269,7 +518,7 @@
           hexIcon: "text-indigo-700 group-hover:text-white",
           hoverCard: "hover:border-indigo-300 hover:bg-indigo-50/50",
           hoverText: "group-hover:text-indigo-700",
-          dot: "bg-indigo-500"
+          dot: "bg-indigo-400"
         },
         items: [
           {
@@ -350,10 +599,10 @@
         <button 
           onclick="toggleMenu('${ws.id}')"
           id="nav-${ws.id}"
-          class="px-3.5 h-full flex items-center gap-2 text-sm font-medium border-b-2 transition ${
+          class="px-3 h-full flex items-center gap-2 text-sm font-medium border-b-2 transition ${
             activeStationId === ws.id 
-              ? 'border-amber-400 text-white bg-slate-800' 
-              : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60'
+              ? 'border-white text-white bg-white/10' 
+              : 'border-transparent text-slate-200 hover:text-white hover:bg-white/10'
           }">
           <span class="w-2 h-2 rounded-full ${ws.theme.dot}"></span>
           <span>${ws.title}</span>
@@ -444,7 +693,7 @@
 
       if (filteredStations.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
+          <div class="col-span-full bg-white/95 rounded-2xl border border-slate-200 p-12 text-center">
             <i data-lucide="package-search" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
             <div class="text-sm font-medium text-slate-600">ไม่พบระบบที่ตรงกับคำค้นหา "${keyword}"</div>
             <div class="text-xs text-slate-400 mt-1">ลองค้นหาด้วยคำอื่น เช่น สติ๊กเกอร์, ตะกร้า, CN, OT</div>
@@ -455,7 +704,7 @@
       }
 
       grid.innerHTML = filteredStations.map(ws => `
-        <div class="bg-white rounded-2xl border border-slate-200 border-t-4 ${ws.theme.borderTop} p-6 shadow-sm hover:shadow-md transition flex flex-col">
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 border-t-4 ${ws.theme.borderTop} p-6 shadow-sm hover:shadow-md transition flex flex-col">
           <div class="flex items-start justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100">
             <div>
               <div class="flex items-center gap-2 mb-1">
@@ -471,7 +720,7 @@
             ${ws.items.map(item => `
               <a href="${item.url}" target="_blank" rel="noopener noreferrer"
                  onclick="trackRecent('${item.name.replace(/'/g, "\\'")}', '${item.url}', '${item.icon}')"
-                 class="group flex items-center justify-between p-3.5 rounded-xl bg-slate-50/70 border border-slate-100 ${ws.theme.hoverCard} transition">
+                 class="group flex items-center justify-between p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 ${ws.theme.hoverCard} transition">
                 <div class="flex items-center gap-3.5 min-w-0">
                   <div class="w-11 h-11 shrink-0 ${ws.theme.hexBg} hex-icon flex items-center justify-center transition">
                     <i data-lucide="${item.icon}" class="w-5 h-5 ${ws.theme.hexIcon} transition"></i>
@@ -493,6 +742,7 @@
     }
 
     document.getElementById('searchInput').addEventListener('input', renderOverview);
+    initTheme();
     updateStats();
     renderNavbar();
     renderMobileMenu();
