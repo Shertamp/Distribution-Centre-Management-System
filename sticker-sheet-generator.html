@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ปริ้นสติ๊กเกอร์ - STICKER SHEET</title>
+
+  <!-- Tailwind CSS สำหรับจัดเลย์เอาต์และสีสัน -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ฟอนต์ Sarabun (เลข 0 ไม่มีจุดตรงกลาง ชัดเจนเวลาปริ้น) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-sidebar: #faf6f0;
+      --bg-canvas: #f3efe8;
+      --accent-rust: #a85527;
+      --accent-rust-hover: #8e461f;
+      --border-soft: #e2d9ce;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg-canvas);
+      color: #2c2520;
+      margin: 0;
+      padding: 0;
+    }
+
+    .font-mono-num {
+      font-family: 'Sarabun', sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d5c9bc;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b8a898;
+    }
+
+    /* แผ่นกระดาษสติ๊กเกอร์ */
+    .sheet-page {
+      background-color: #ffffff;
+      box-shadow: 0 10px 28px -6px rgba(44, 37, 32, 0.12), 0 4px 10px -4px rgba(44, 37, 32, 0.06);
+      box-sizing: border-box;
+      display: grid;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* สติ๊กเกอร์แต่ละดวง */
+    .sticker-cell {
+      border: 1.5px dashed #8c8278;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      line-height: 1.1;
+      user-select: none;
+      overflow: hidden;
+      background-color: #ffffff;
+      padding: 6px 5px 10px 5px;
+      position: relative;
+    }
+
+    /* กลุ่มตัวเลขหลักชั้นบนและชั้นล่าง ขยับเลข 501 ลงมาจากขอบบนพอดี */
+    .sticker-main-numbers {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding-top: 12px;
+    }
+
+    .sticker-footer-badge {
+      width: 100%;
+      padding-top: 2px;
+      margin-bottom: 2px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 11pt;
+      font-weight: 700;
+      color: #5c4d42;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <!-- แผงควบคุมด้านซ้าย (หน้าตาเดิม) -->
+  <aside class="w-full lg:w-[340px] xl:w-[360px] shrink-0 bg-[#faf6f0] border-b lg:border-b-0 lg:border-r border-[#e2d9ce] p-5 flex flex-col gap-3.5 lg:h-screen lg:overflow-y-auto">
+    <div>
+      <div class="text-[11px] font-bold tracking-wider text-[#a85527] uppercase">STICKER SHEET</div>
+      <h1 class="text-2xl font-extrabold text-[#2c2520] tracking-tight leading-tight mt-0.5">ปริ้นสติ๊กเกอร์</h1>
+      <p class="text-[11.5px] text-[#756558] mt-1 leading-relaxed">
+        สติ๊กเกอร์ปรับขนาดได้ บนกระดาษ 8×11 นิ้ว (20.32×27.94 ซม.) — วางข้อมูล 4 คอลัมน์จาก Excel ระบบจะดึงคอลัมน์ 2–3 มาแสดง คำนวณจำนวนดวงจากคอลัมน์ 4 และแยกรอบจากหลักแรกของคอลัมน์ 1 ขึ้นหน้าใหม่ให้อัตโนมัติ
+      </p>
+    </div>
+
+    <!-- ช่องวางข้อมูลจาก Excel -->
+    <div class="flex flex-col gap-1">
+      <div class="flex items-start justify-between gap-2">
+        <label for="excel-input" class="text-[11.5px] font-bold text-[#4a3e35] leading-snug">
+          วางข้อมูลจาก Excel (4 คอลัมน์: ลำดับ / เลขบน / เลขล่าง / จำนวน)
+        </label>
+        <button id="btn-sample" type="button" class="text-[11px] text-[#a85527] hover:underline font-semibold cursor-pointer shrink-0 text-right leading-tight">
+          โหลดตัวอย่าง<br>หลายรอบ
+        </button>
+      </div>
+      <textarea id="excel-input" rows="7" class="w-full rounded-xl border border-[#d5c9bc] bg-white p-2.5 text-[11.5px] font-mono-num leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#a85527]/40 resize-y" placeholder="10101&#9;501&#9;1&#9;2"></textarea>
+      <div class="flex flex-col gap-0.5 text-[10.5px] text-[#756558]">
+        <span>คอลัมน์ 1 = รอบ/บล็อค/ตำแหน่ง, คอลัมน์ 2 = บน, คอลัมน์ 3 = ล่าง</span>
+        <span id="data-stats" class="font-bold text-[#a85527]">0 แถว → 0 ดวง</span>
+      </div>
+    </div>
+
+    <!-- ป้ายกำกับด้านล่างดวง -->
+    <div class="bg-white/80 p-3 rounded-xl border border-[#e2d9ce] flex flex-col gap-1.5">
+      <label for="badge-format" class="text-[11.5px] font-bold text-[#4a3e35]">ป้ายกำกับด้านล่างดวง (ช่วยคนแปะ):</label>
+      <select id="badge-format" class="w-full rounded-lg border border-[#d5c9bc] bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a85527]/30">
+        <option value="dash">1 - 1 - 1 (รอบ - บล็อค - ตำแหน่ง)</option>
+        <option value="raw">รหัสเดิม (เช่น 10101)</option>
+        <option value="none">ไม่แสดงป้ายกำกับ</option>
+      </select>
+    </div>
+
+    <!-- สูตรคำนวณจำนวนดวงจากคอลัมน์ 4 -->
+    <div class="bg-white/80 p-3 rounded-xl border border-[#e2d9ce] flex flex-col gap-1.5">
+      <div class="text-[11.5px] font-bold text-[#4a3e35]">สูตรคำนวณจำนวนดวงจากคอลัมน์ 4:</div>
+      <label class="flex items-center gap-2 text-xs text-[#4a3e35] cursor-pointer">
+        <input type="radio" name="count-mode" value="minus1" checked class="accent-[#a85527]">
+        <span>จำนวน − 1 ดวง/แถว (ตามต้นฉบับ)</span>
+      </label>
+      <label class="flex items-center gap-2 text-xs text-[#4a3e35] cursor-pointer">
+        <input type="radio" name="count-mode" value="col4" class="accent-[#a85527]">
+        <span>เต็มจำนวนตามคอลัมน์ 4 (ไม่ลบ 1)</span>
+      </label>
+    </div>
+
+    <!-- โหมดจัดเรียงลำดับสติ๊กเกอร์ -->
+    <div class="bg-[#f5ebe1] p-3 rounded-xl border border-[#e2c7b1] flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11.5px] font-bold text-[#4a3e35]">โหมดจัดเรียงลำดับสติ๊กเกอร์:</span>
+        <span class="text-[10px] font-bold bg-white text-[#a85527] px-1.5 py-0.5 rounded border border-[#e2c7b1]">ช่วยตัดไว</span>
+      </div>
+      <label class="flex items-start gap-2 text-xs text-[#4a3e35] cursor-pointer">
+        <input type="radio" name="sort-mode" value="normal" class="accent-[#a85527] mt-0.5">
+        <div class="leading-tight">
+          <div class="font-semibold">เรียงปกติ (ซ้ายไปขวา ทีละแถว)</div>
+          <div class="text-[10.5px] text-[#756558]">เหมาะสำหรับตัดทีละแผ่น</div>
+        </div>
+      </label>
+      <label class="flex items-start gap-2 text-xs text-[#4a3e35] cursor-pointer">
+        <input type="radio" name="sort-mode" value="cut-stack" checked class="accent-[#a85527] mt-0.5">
+        <div class="leading-tight">
+          <div class="font-semibold">เรียงแบบซ้อนตัด (Cut & Stack)</div>
+          <div class="text-[10.5px] text-[#756558]">ซ้อนกระดาษหลายแผ่นแล้วตัดทีเดียว เลขรันต่อกันทันที</div>
+        </div>
+      </label>
+
+      <div id="stack-config-box" class="flex flex-col gap-1.5 pt-1 border-t border-[#e2c7b1]/60 transition-opacity">
+        <div class="flex items-center justify-between gap-2 text-xs text-[#4a3e35]">
+          <label for="stack-size" class="text-[11px] font-medium">ซ้อนตัดทีละ (แผ่น/ปึก):</label>
+          <div class="flex items-center gap-1">
+            <input id="stack-size" type="number" min="1" value="10" class="w-14 rounded-lg border border-[#d5c9bc] bg-white px-2 py-0.5 text-xs text-center font-bold">
+            <span class="text-[11px] text-[#756558]">แผ่น</span>
+          </div>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" data-stack="5" class="stack-preset flex-1 text-[10.5px] py-1 rounded border border-[#e0cbbd] bg-white hover:bg-[#f5e6dc] text-[#5c493d] font-medium cursor-pointer">5 แผ่น</button>
+          <button type="button" data-stack="10" class="stack-preset flex-1 text-[10.5px] py-1 rounded border border-[#a85527] bg-[#a85527] text-white font-semibold cursor-pointer">10 แผ่น</button>
+          <button type="button" data-stack="15" class="stack-preset flex-1 text-[10.5px] py-1 rounded border border-[#e0cbbd] bg-white hover:bg-[#f5e6dc] text-[#5c493d] font-medium cursor-pointer">15 แผ่น</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ขยายเต็มหน้ากระดาษ + ขนาด -->
+    <div class="flex flex-col gap-2.5 pt-1">
+      <label class="flex items-center gap-2 text-xs font-bold text-[#2c2520] cursor-pointer">
+        <input id="fit-page" type="checkbox" checked class="w-4 h-4 rounded accent-[#2563eb]">
+        <span>ขยายสติ๊กเกอร์ให้เต็มพอดีหน้ากระดาษ (ไม่เหลือขอบ)</span>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="sticker-size" class="block text-[11px] font-semibold text-[#5c4d42] mb-1">ขนาดสติ๊กเกอร์ (ซม.)</label>
+          <input id="sticker-size" type="number" step="0.1" value="4" class="w-full rounded-lg border border-[#d5c9bc] bg-white px-2.5 py-1.5 text-xs focus:outline-none">
+        </div>
+        <div>
+          <label for="sticker-gap" class="block text-[11px] font-semibold text-[#5c4d42] mb-1">ช่องไฟระหว่างดวง (ซม.)</label>
+          <input id="sticker-gap" type="number" step="0.05" value="0" class="w-full rounded-lg border border-[#d5c9bc] bg-white px-2.5 py-1.5 text-xs focus:outline-none">
+        </div>
+        <div>
+          <label for="paper-width" class="block text-[11px] font-semibold text-[#5c4d42] mb-1">กว้างกระดาษ (ซม.)</label>
+          <input id="paper-width" type="number" step="0.01" value="20.32" class="w-full rounded-lg border border-[#d5c9bc] bg-white px-2.5 py-1.5 text-xs focus:outline-none">
+        </div>
+        <div>
+          <label for="paper-height" class="block text-[11px] font-semibold text-[#5c4d42] mb-1">สูงกระดาษ (ซม.)</label>
+          <input id="paper-height" type="number" step="0.01" value="27.94" class="w-full rounded-lg border border-[#d5c9bc] bg-white px-2.5 py-1.5 text-xs focus:outline-none">
+        </div>
+        <div>
+          <label for="top-font-size" class="block text-[11px] font-semibold text-[#5c4d42] mb-1">ขนาดเลขบน (pt)</label>
+          <input id="top-font-size" type="number" step="1" value="38" class="w-full rounded-lg border border-[#d5c9bc] bg-white px-2.5 py-1.5 text-xs focus:outline-none">
+        </div>
+        <div>
+          <label for="bottom-font-size" class="block text-[11px] font-semibold text-[#5c4d42] mb-1">ขนาดเลขล่าง (pt)</label>
+          <input id="bottom-font-size" type="number" step="1" value="48" class="w-full rounded-lg border border-[#d5c9bc] bg-white px-2.5 py-1.5 text-xs focus:outline-none">
+        </div>
+      </div>
+    </div>
+
+    <button id="btn-print" type="button" class="mt-1 w-full py-3 rounded-xl bg-[#a85527] hover:bg-[#8e461f] text-white font-bold text-sm shadow-md transition-colors cursor-pointer">
+      ปริ้นเอกสารนี้
+    </button>
+    <div id="print-notice" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+  </aside>
+
+  <!-- พื้นที่แสดงตัวอย่างด้านขวา (หน้าตาเดิม) -->
+  <main class="flex-1 flex flex-col items-center min-w-0 p-4 lg:p-6 gap-3.5 lg:h-screen lg:overflow-y-auto">
+    <!-- แถบควบคุมหน้าแบบแคปซูล -->
+    <div class="inline-flex flex-wrap items-center justify-center gap-3 bg-[#faf6f0] px-4 py-2 rounded-full border border-[#e2d9ce] shadow-sm">
+      <button id="btn-prev" type="button" class="px-2 py-0.5 text-xs font-semibold text-[#756558] hover:text-[#2c2520] disabled:opacity-40 cursor-pointer">◄ ก่อนหน้า</button>
+      <span id="page-indicator" class="text-xs font-bold text-[#2c2520] min-w-[78px] text-center">แผ่นที่ 1 / 1</span>
+      <button id="btn-next" type="button" class="px-2 py-0.5 text-xs font-semibold text-[#756558] hover:text-[#2c2520] disabled:opacity-40 cursor-pointer">ถัดไป ►</button>
+      <span class="h-4 w-px bg-[#e2d9ce]"></span>
+      <label class="flex items-center gap-1.5 text-xs font-medium text-[#4a3e35] cursor-pointer">
+        <input id="view-all" type="checkbox" class="rounded accent-[#a85527]">
+        แสดงทุกแผ่น
+      </label>
+      <button id="btn-guide-modal" type="button" class="text-xs px-3 py-1 rounded-full bg-[#f0e0d2] hover:bg-[#e5d0be] text-[#8e461f] font-semibold cursor-pointer">
+        ? วิธีตัดแบบซ้อนแผ่น
+      </button>
+    </div>
+
+    <!-- แถบแจ้งเตือนโหมดซ้อนตัด -->
+    <div id="cut-stack-banner" style="display: flex;" class="inline-flex items-center gap-2 bg-[#fffaf4] border border-[#e2c7b1] text-[#6d3d1f] px-4 py-2 rounded-full text-xs shadow-sm">
+      <span class="w-5 h-5 rounded-full bg-[#a85527] text-white inline-flex items-center justify-center text-[10px]">✂</span>
+      <span id="cut-stack-banner-text"></span>
+    </div>
+
+    <div id="sheets-container" class="flex flex-col items-center gap-6 pb-10"></div>
+  </main>
+
+  <!-- หน้าต่างวิธีตัดแบบซ้อนแผ่น -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-[#e2d9ce] pb-2">
+        <h2 class="font-bold text-base text-[#2c2520]">วิธีตัดแบบซ้อนแผ่น (Cut & Stack)</h2>
+        <button id="btn-close-modal" type="button" class="text-[#756558] hover:text-[#2c2520] font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <ol class="text-xs text-[#4a3e35] space-y-2 list-decimal list-inside leading-relaxed">
+        <li>เลือกจำนวนแผ่นต่อปึกที่ต้องการ (เช่น <strong>5 แผ่น</strong>)</li>
+        <li>สั่งปริ้นออกมาโดยตั้งค่า Scale เป็น <strong>100%</strong></li>
+        <li>นำกระดาษในปึกมาซ้อนทับกันให้ขอบเสมอกัน (แผ่นที่ 1 อยู่บนสุด)</li>
+        <li>ตัดแนวตั้งตามเส้นประแยกเป็นคอลัมน์ แล้วหั่นขวางตามแถว</li>
+        <li>นำกองที่ได้มาเรียงต่อกัน เลขสติ๊กเกอร์จะรันต่อกันทันทีโดยไม่ต้องมานั่งเรียงใหม่ครับ</li>
+      </ol>
+      <button id="btn-close-modal-2" type="button" class="mt-2 w-full py-2 rounded-xl bg-[#a85527] text-white text-xs font-bold cursor-pointer">เข้าใจแล้ว</button>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_DATA = `10101 501 1 2
+10102 501 2 1
+10103 501 3 3
+10104 501 4 1
+10105 501 5 2
+10106 501 6 2
+10107 501 7 2
+10108 501 8 3
+10109 501 9 3
+10110 501 10 1
+10201 501 11 2
+10202 501 12 2
+10203 501 13 3
+10204 501 14 1
+10205 501 15 2
+20101 502 1 2
+20102 502 2 2
+20103 502 3 2
+20104 502 4 2
+20105 502 5 2`;
+
+    function generateLargeSample() {
+      const lines = [];
+      for (let r = 1; r <= 2; r++) {
+        for (let b = 1; b <= 2; b++) {
+          for (let s = 1; s <= 15; s++) {
+            const code = `${r}${String(b).padStart(2, '0')}${String(s).padStart(2, '0')}`;
+            lines.push(`${code}\t${500 + b}\t${s}\t2`);
+          }
+        }
+      }
+      return lines.join('\n');
+    }
+
+    const state = {
+      currentPage: 1,
+      totalPages: 1
+    };
+
+    const elInput = document.getElementById('excel-input');
+    const elStickerSize = document.getElementById('sticker-size');
+    const elStickerGap = document.getElementById('sticker-gap');
+    const elPaperWidth = document.getElementById('paper-width');
+    const elPaperHeight = document.getElementById('paper-height');
+    const elTopFontSize = document.getElementById('top-font-size');
+    const elBottomFontSize = document.getElementById('bottom-font-size');
+    const elBadgeFormat = document.getElementById('badge-format');
+    const elFitPage = document.getElementById('fit-page');
+    const elStackSize = document.getElementById('stack-size');
+    const elStackConfigBox = document.getElementById('stack-config-box');
+    const elCutStackBanner = document.getElementById('cut-stack-banner');
+    const elCutStackBannerText = document.getElementById('cut-stack-banner-text');
+    const elDataStats = document.getElementById('data-stats');
+    const elViewAll = document.getElementById('view-all');
+    const elBtnPrev = document.getElementById('btn-prev');
+    const elBtnNext = document.getElementById('btn-next');
+    const elPageIndicator = document.getElementById('page-indicator');
+    const elSheetsContainer = document.getElementById('sheets-container');
+    const elPrintNotice = document.getElementById('print-notice');
+
+    function formatBadge(code, format) {
+      if (format === 'none' || !code) return '';
+      if (format === 'raw') return code;
+      const digits = String(code).trim();
+      if (digits.length === 5 && /^\d+$/.test(digits)) {
+        const round = parseInt(digits.slice(0, 1), 10);
+        const block = parseInt(digits.slice(1, 3), 10);
+        const slot = parseInt(digits.slice(3, 5), 10);
+        return `${round} - ${block} - ${slot}`;
+      }
+      return digits;
+    }
+
+    function parseExcelInput(rawText, badgeFormat, countMode) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const groupsMap = new Map();
+      let validRows = 0;
+      let totalStickers = 0;
+
+      lines.forEach(line => {
+        const cols = line.split(/\t|\s+/).map(c => c.trim()).filter(Boolean);
+        if (cols.length < 3) return;
+        const code = cols[0];
+        const rawTop = cols[1];
+        const top = rawTop.length > 3 ? rawTop.slice(-3) : rawTop;
+        const bottom = cols[2];
+        const qtyRaw = cols[3] !== undefined ? parseInt(cols[3], 10) : 1;
+        let qty = Number.isFinite(qtyRaw) ? qtyRaw : 1;
+
+        if (countMode === 'minus1') {
+          qty = Math.max(0, qty - 1);
+        } else {
+          qty = Math.max(1, qty);
+        }
+
+        const roundKey = /^\d/.test(code) ? code.charAt(0) : '1';
+        if (!groupsMap.has(roundKey)) {
+          groupsMap.set(roundKey, { round: roundKey, items: [] });
+        }
+        const badge = formatBadge(code, badgeFormat);
+        const group = groupsMap.get(roundKey);
+        for (let i = 0; i < qty; i++) {
+          group.items.push({ code, top, bottom, badge });
+        }
+        validRows++;
+        totalStickers += qty;
+      });
+
+      const groups = Array.from(groupsMap.values());
+      return { groups, validRows, totalStickers };
+    }
+
+    function buildSheetsForGroup(items, perSheet, sortMode, stackSize, roundLabel, cols, rows) {
+      if (items.length === 0) return [];
+      if (sortMode !== 'cut-stack') {
+        const sheets = [];
+        for (let i = 0; i < items.length; i += perSheet) {
+          const slice = items.slice(i, i + perSheet);
+          while (slice.length < perSheet) slice.push(null);
+          sheets.push({ round: roundLabel, batch: 1, pageInBatch: sheets.length + 1, totalInBatch: Math.ceil(items.length / perSheet), items: slice });
+        }
+        return sheets;
+      }
+
+      // สร้างลำดับตำแหน่งช่องสำหรับการตัดแยกเป็นคอลัมน์ยาว (ซ้ายไปขวา) โดยแต่ละคอลัมน์ไล่จากบนลงล่าง
+      const cutOrder = [];
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          cutOrder.push(r * cols + c);
+        }
+      }
+
+      const batchCapacity = perSheet * stackSize;
+      const sheets = [];
+      let batchNum = 1;
+      for (let bStart = 0; bStart < items.length; bStart += batchCapacity) {
+        const batchItems = items.slice(bStart, bStart + batchCapacity);
+        const numPages = Math.min(stackSize, Math.ceil(batchItems.length / perSheet));
+        const batchSheets = Array.from({ length: numPages }, () => new Array(perSheet).fill(null));
+        for (let orderIdx = 0; orderIdx < cutOrder.length; orderIdx++) {
+          const pos = cutOrder[orderIdx];
+          for (let p = 0; p < numPages; p++) {
+            const idx = orderIdx * numPages + p;
+            if (idx < batchItems.length) {
+              batchSheets[p][pos] = batchItems[idx];
+            }
+          }
+        }
+        batchSheets.forEach((arr, idx) => {
+          sheets.push({ round: roundLabel, batch: batchNum, pageInBatch: idx + 1, totalInBatch: numPages, items: arr });
+        });
+        batchNum++;
+      }
+      return sheets;
+    }
+
+    function getComputedLayout() {
+      const paperW = Math.max(5, parseFloat(elPaperWidth.value) || 20.32);
+      const paperH = Math.max(5, parseFloat(elPaperHeight.value) || 27.94);
+      const stickerSize = Math.max(1, parseFloat(elStickerSize.value) || 4);
+      const gap = Math.max(0, parseFloat(elStickerGap.value) || 0);
+      const topFontSizePt = Math.max(8, parseFloat(elTopFontSize.value) || 38);
+      const bottomFontSizePt = Math.max(8, parseFloat(elBottomFontSize.value) || 48);
+      const fitPage = elFitPage.checked;
+      const badgeFormat = elBadgeFormat.value;
+      const countMode = document.querySelector('input[name="count-mode"]:checked').value;
+      const sortMode = document.querySelector('input[name="sort-mode"]:checked').value;
+      const stackSize = Math.max(1, parseInt(elStackSize.value, 10) || 5);
+
+      const cols = Math.max(1, Math.floor((paperW + gap) / (stickerSize + gap)));
+      const rows = Math.max(1, Math.floor((paperH + gap) / (stickerSize + gap)));
+      const perSheet = cols * rows;
+      const actualW = fitPage ? (paperW - gap * (cols - 1)) / cols : stickerSize;
+      const actualH = fitPage ? (paperH - gap * (rows - 1)) / rows : stickerSize;
+
+      const { groups, validRows, totalStickers } = parseExcelInput(elInput.value, badgeFormat, countMode);
+      const sheets = [];
+      groups.forEach(g => {
+        const groupSheets = buildSheetsForGroup(g.items, perSheet, sortMode, stackSize, g.round, cols, rows);
+        sheets.push(...groupSheets);
+      });
+      if (sheets.length === 0) {
+        sheets.push({ round: '-', batch: 1, pageInBatch: 1, totalInBatch: 1, items: new Array(perSheet).fill(null) });
+      }
+
+      return {
+        paperW, paperH, stickerSize, gap, topFontSizePt, bottomFontSizePt,
+        fitPage, sortMode, stackSize, cols, rows, perSheet, actualW, actualH,
+        validRows, totalStickers, groups, sheets
+      };
+    }
+
+    function createSheetElement(sheetObj, index, totalPages, layout, forPrint) {
+      const { paperW, paperH, gap, cols, rows, fitPage, actualW, actualH, topFontSizePt, bottomFontSizePt, sortMode } = layout;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'sheet-wrapper flex flex-col items-center gap-1.5';
+
+      if (!forPrint) {
+        const label = document.createElement('div');
+        label.className = 'sheet-label text-[11px] font-semibold text-[#756558]';
+        const batchText = sortMode === 'cut-stack'
+          ? ` • ปึกที่ ${sheetObj.batch} (ใบที่ ${sheetObj.pageInBatch}/${sheetObj.totalInBatch})`
+          : '';
+        label.textContent = `รอบที่ ${sheetObj.round} • แผ่นที่ ${index + 1} / ${totalPages}${batchText}`;
+        wrapper.appendChild(label);
+      }
+
+      const sheetEl = document.createElement('div');
+      sheetEl.className = 'sheet-page' + (forPrint && fitPage ? ' print-fill-exact' : '');
+      sheetEl.style.width = `${paperW}cm`;
+      sheetEl.style.height = `${paperH}cm`;
+      sheetEl.style.gridTemplateColumns = fitPage ? `repeat(${cols}, 1fr)` : `repeat(${cols}, ${actualW}cm)`;
+      sheetEl.style.gridTemplateRows = fitPage ? `repeat(${rows}, 1fr)` : `repeat(${rows}, ${actualH}cm)`;
+      sheetEl.style.gap = `${gap}cm`;
+
+      sheetObj.items.forEach(item => {
+        const cell = document.createElement('div');
+        cell.className = 'sticker-cell';
+
+        if (item) {
+          const mainGroup = document.createElement('div');
+          mainGroup.className = 'sticker-main-numbers font-mono-num';
+
+          const topDiv = document.createElement('div');
+          topDiv.className = 'font-medium text-[#221d1a] tracking-tight';
+          topDiv.style.fontSize = `${topFontSizePt}pt`;
+          topDiv.style.lineHeight = '1.0';
+          topDiv.style.marginBottom = '-6px';
+          topDiv.textContent = item.top;
+
+          const bottomDiv = document.createElement('div');
+          bottomDiv.className = 'font-extrabold text-[#110e0c] tracking-tight mt-0.5';
+          bottomDiv.style.fontSize = `${bottomFontSizePt}pt`;
+          bottomDiv.textContent = item.bottom;
+
+          mainGroup.appendChild(topDiv);
+          mainGroup.appendChild(bottomDiv);
+          cell.appendChild(mainGroup);
+
+          if (item.badge) {
+            const badgeDiv = document.createElement('div');
+            badgeDiv.className = 'sticker-footer-badge';
+            badgeDiv.textContent = item.badge;
+            cell.appendChild(badgeDiv);
+          }
+        }
+
+        sheetEl.appendChild(cell);
+      });
+
+      wrapper.appendChild(sheetEl);
+      return wrapper;
+    }
+
+    function render() {
+      try {
+        elPrintNotice.classList.add('hidden');
+        const layout = getComputedLayout();
+        const { sortMode, stackSize, cols, rows, validRows, totalStickers, groups, sheets } = layout;
+
+        elStackConfigBox.style.opacity = sortMode === 'cut-stack' ? '1' : '0.45';
+        elStackSize.disabled = sortMode !== 'cut-stack';
+        elCutStackBanner.style.display = sortMode === 'cut-stack' ? 'inline-flex' : 'none';
+
+        const roundSummaryText = groups.length > 0
+          ? ` (${groups.length} รอบ: ${groups.map(g => `รอบ ${g.round}`).join(', ')})`
+          : '';
+        elDataStats.textContent = `${validRows} แถว → ${totalStickers} ดวง${roundSummaryText}`;
+
+        state.totalPages = sheets.length;
+        if (state.currentPage > state.totalPages) state.currentPage = state.totalPages;
+        if (state.currentPage < 1) state.currentPage = 1;
+
+        if (sortMode === 'cut-stack') {
+          const numBatches = new Set(sheets.map(s => `${s.round}-${s.batch}`)).size;
+          elCutStackBannerText.innerHTML = `<strong>โหมดซ้อนตัด (${stackSize} แผ่น/ปึก):</strong> แยกรอบอัตโนมัติขึ้นหน้าใหม่แต่ละรอบ รวม <strong>${numBatches} ปึก</strong> — ตัดแนวตั้ง <strong>${cols} คอลัมน์</strong> แล้วหั่นขวาง <strong>${rows} แถว</strong>`;
+        }
+
+        const viewAll = elViewAll.checked;
+        elPageIndicator.textContent = viewAll
+          ? `ทั้งหมด ${state.totalPages} แผ่น`
+          : `แผ่นที่ ${state.currentPage} / ${state.totalPages}`;
+        elBtnPrev.disabled = viewAll || state.currentPage <= 1;
+        elBtnNext.disabled = viewAll || state.currentPage >= state.totalPages;
+
+        elSheetsContainer.innerHTML = '';
+        sheets.forEach((sheetObj, index) => {
+          const pageNum = index + 1;
+          const isVisible = viewAll || pageNum === state.currentPage;
+          const wrapper = createSheetElement(sheetObj, index, state.totalPages, layout, false);
+          if (!isVisible) wrapper.style.display = 'none';
+          elSheetsContainer.appendChild(wrapper);
+        });
+      } catch (err) {
+        elPrintNotice.textContent = `เกิดข้อผิดพลาดในการแสดงผล: ${err.message}`;
+        elPrintNotice.classList.remove('hidden');
+      }
+    }
+
+    function buildStandalonePrintHTML(layout) {
+      const tempContainer = document.createElement('div');
+      layout.sheets.forEach((sheetObj, index) => {
+        const wrapper = createSheetElement(sheetObj, index, layout.sheets.length, layout, true);
+        wrapper.style.pageBreakAfter = index < layout.sheets.length - 1 ? 'always' : 'auto';
+        wrapper.style.breakAfter = index < layout.sheets.length - 1 ? 'page' : 'auto';
+        tempContainer.appendChild(wrapper);
+      });
+
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ปริ้นสติ๊กเกอร์ (${layout.sheets.length} แผ่น)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      margin: 0;
+      size: ${layout.paperW}cm ${layout.paperH}cm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-family: 'Sarabun', sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet-label { display: none !important; }
+    .sheet-wrapper { margin: 0 !important; padding: 0 !important; width: 100vw !important; }
+    .sheet-page {
+      display: grid;
+      background: #ffffff;
+      box-shadow: none;
+      overflow: hidden;
+      margin: 0;
+    }
+    .sheet-page.print-fill-exact {
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    .sticker-cell {
+      border: 1.5px dashed #8c8278;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      line-height: 1.1;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 6px 5px 10px 5px;
+    }
+    .sticker-main-numbers {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding-top: 12px;
+      font-family: 'Sarabun', sans-serif;
+    }
+    .sticker-main-numbers > div:first-child {
+      font-size: ${layout.topFontSizePt}pt;
+      font-weight: 500;
+      color: #221d1a;
+      letter-spacing: -0.025em;
+      line-height: 1.0;
+      margin-bottom: -6px;
+    }
+    .sticker-main-numbers > div:last-child {
+      font-size: ${layout.bottomFontSizePt}pt;
+      font-weight: 800;
+      color: #110e0c;
+      letter-spacing: -0.025em;
+      margin-top: 2px;
+    }
+    .sticker-footer-badge {
+      width: 100%;
+      padding-top: 2px;
+      margin-bottom: 2px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 11pt;
+      font-weight: 700;
+      color: #5c4d42;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  ${tempContainer.innerHTML}
+  <script>
+    window.onload = function() {
+      setTimeout(function() {
+        window.focus();
+        window.print();
+      }, 300);
+    };
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function triggerPrint() {
+      elPrintNotice.classList.add('hidden');
+      try {
+        const layout = getComputedLayout();
+        const printDocHTML = buildStandalonePrintHTML(layout);
+
+        const printWin = window.open('', '_blank', 'width=900,height=750');
+        if (printWin && !printWin.closed) {
+          printWin.document.open();
+          printWin.document.write(printDocHTML);
+          printWin.document.close();
+          return;
+        }
+
+        let printFrame = document.getElementById('hidden-print-frame');
+        if (!printFrame) {
+          printFrame = document.createElement('iframe');
+          printFrame.id = 'hidden-print-frame';
+          printFrame.style.position = 'fixed';
+          printFrame.style.right = '0';
+          printFrame.style.bottom = '0';
+          printFrame.style.width = '0';
+          printFrame.style.height = '0';
+          printFrame.style.border = '0';
+          document.body.appendChild(printFrame);
+        }
+
+        const frameWin = printFrame.contentWindow;
+        const doc = frameWin.document;
+        doc.open();
+        doc.write(printDocHTML);
+        doc.close();
+
+        setTimeout(() => {
+          try {
+            frameWin.focus();
+            frameWin.print();
+          } catch (e) {
+            window.print();
+          }
+        }, 350);
+      } catch (err) {
+        elPrintNotice.textContent = `ไม่สามารถเปิดหน้าต่างสั่งปริ้นได้ (${err.message})`;
+        elPrintNotice.classList.remove('hidden');
+      }
+    }
+
+    [elInput, elStickerSize, elStickerGap, elPaperWidth, elPaperHeight, elTopFontSize, elBottomFontSize, elStackSize].forEach(el => {
+      el.addEventListener('input', render);
+    });
+
+    [elBadgeFormat, elFitPage, elViewAll].forEach(el => {
+      el.addEventListener('change', render);
+    });
+
+    document.querySelectorAll('input[name="count-mode"], input[name="sort-mode"]').forEach(radio => {
+      radio.addEventListener('change', render);
+    });
+
+    document.querySelectorAll('.stack-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-stack');
+        elStackSize.value = val;
+        document.querySelector('input[name="sort-mode"][value="cut-stack"]').checked = true;
+
+        document.querySelectorAll('.stack-preset').forEach(b => {
+          b.className = 'stack-preset flex-1 text-[10.5px] py-1 rounded border border-[#e0cbbd] bg-white hover:bg-[#f5e6dc] text-[#5c493d] font-medium cursor-pointer';
+        });
+        btn.className = 'stack-preset flex-1 text-[10.5px] py-1 rounded border border-[#a85527] bg-[#a85527] text-white font-semibold cursor-pointer';
+        render();
+      });
+    });
+
+    elBtnPrev.addEventListener('click', () => {
+      if (state.currentPage > 1) {
+        state.currentPage--;
+        render();
+      }
+    });
+
+    elBtnNext.addEventListener('click', () => {
+      if (state.currentPage < state.totalPages) {
+        state.currentPage++;
+        render();
+      }
+    });
+
+    document.getElementById('btn-sample').addEventListener('click', () => {
+      elInput.value = generateLargeSample();
+      state.currentPage = 1;
+      render();
+    });
+
+    document.getElementById('btn-print').addEventListener('click', triggerPrint);
+
+    const elModal = document.getElementById('guide-modal');
+    document.getElementById('btn-guide-modal').addEventListener('click', () => elModal.classList.remove('hidden'));
+    document.getElementById('btn-close-modal').addEventListener('click', () => elModal.classList.add('hidden'));
+    document.getElementById('btn-close-modal-2').addEventListener('click', () => elModal.classList.add('hidden'));
+    elModal.addEventListener('click', (e) => {
+      if (e.target === elModal) elModal.classList.add('hidden');
+    });
+
+    elInput.value = INITIAL_DATA;
+    render();
+  </script>
+</body>
+</html>
